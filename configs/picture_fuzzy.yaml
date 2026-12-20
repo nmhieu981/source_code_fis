@@ -1,0 +1,86 @@
+project:
+  fidelity_mode: documented_variant
+  seed: 42
+  variant_name: user_abcd_picture_fuzzy_v10
+variant:
+  policies:
+    # abs: absolute_difference_divide_255_before_fcm
+    # signed: signed_eq2_2_divide_255_before_fcm
+    hod: absolute_difference_divide_255_before_fcm
+    gaussian: not_used_joint_fcm
+    complex_channels: paired_real_hod_no_exponential_phase
+    histogram: joint_fcm_no_histogram
+    center: fcm_center_v_user_confirmed_with_weighted_quartiles
+    weights: joint_fcm_membership_no_gaussian_product
+    hod_threshold: separate_b_prime
+    domain: abcd_intersection_of_two_prisms_min_membership
+    exterior: original_point_nearest_base_exponential
+    review: no_review_accumulate_fifo_resource_cap
+    schedule: joint_fcm_each_training_pair_rules_frozen_after_training
+    inference: picture_fuzzy_no_bias_shared_def
+    neighborhood: full_resolution_no_block_reconstruction
+    optimizer: picture_projected_adam
+    antecedent_learning: user_abcd_formula_fixed_rho_k
+    loss: combined_image_rmse
+    feedback: clip_predictions_0_1_only_for_recursive_input
+    split: chronological_no_target_in_features
+data:
+  interval_seconds: 1800
+  color_policy: rgb_or_gray
+  manifest: null
+rules:
+  amplitude_bins: 4
+  hod_bins: 4
+  min_pixels: 1
+  max_rules: 60
+  sigma_floor: 0.02
+  weight_floor: 1.0e-06
+  min_half_width: 0.04
+  adapt_every: 1
+geometry:
+  theta: 0.04
+  max_voxels: 500000
+  chunk_size: 50000
+review:
+  overlap_threshold: 0.8
+  parameter_distance_threshold: 0.08
+training:
+  epochs: 10
+  alpha_epochs: 100
+  adam_alpha: 0.001  # User choice 2026-11-05; Algorithm 2.1 prints 0.0001, which barely trains here.
+  adam_beta1: 0.1
+  adam_beta2: 0.9
+  adam_epsilon: 1.0e-08
+  max_pixels_per_pair: 4096
+  train_ratio: 0.7
+  rho1: 0.9
+  rho2: 0.99
+  decay: 0.99
+  eta: 0.1
+  patience: 20
+  min_improvement: 1.0e-07
+  defuzzifier_upper: 2.0
+forecast:
+  horizon: 5
+  adapt_recursive: false
+  chunk_pixels: 8192
+four_point:
+  rho: 0.5
+  k: 0.5
+  boundary_tolerance: 1.0e-12
+  tail_policy: left_le_b_right_ge_c_subset_normalized
+  degeneracy_policy: keep_line_triangle_trapezoid_collapse_within_tolerance
+fcm:
+  clusters: 5
+  fuzzifier: 2.0
+  iterations: 30
+  tolerance: 0.0001
+picture:
+  mode: A  # A = one W per pixel, B = normalized weights per rule
+  beta_scope: pixel  # pixel = [N,R,4], rule = [1,R,4] shared ablation
+  neutral_share: 0.5
+  alpha: 0.5
+  learn_alpha: false
+  beta_initial: [1.0, 0.5, 0.2, 0.3]
+  h_initial: [1.0, 2.0, 2.0, 1.0]
+  h_prime_initial: [1.0, 1.0, 1.0, 1.0]

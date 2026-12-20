@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Miền luật ABCD — điểm quan sát 3D</title>
+<style>
+body{font:16px system-ui,sans-serif;margin:0;background:#f6f8fb;color:#182a3b}main{max-width:1150px;margin:auto;padding:24px}h1{font-size:24px}label{display:inline-flex;gap:10px;align-items:center;margin:8px 18px 8px 0;flex-wrap:wrap}select,button{font:inherit;padding:7px}canvas{width:100%;height:560px;background:white;touch-action:none}p{line-height:1.5}.counts{display:flex;gap:24px;flex-wrap:wrap;margin:20px 0}.counts strong{font-size:25px;display:block}.muted{color:#526477}.legend{display:flex;gap:24px;flex-wrap:wrap}.controls{display:flex;flex-wrap:wrap}#source{overflow-wrap:anywhere}
+h2{font-size:20px;margin-top:32px}.tablewrap{max-height:520px;overflow:auto;background:white;border:1px solid #d6dee7}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:7px 10px;text-align:right;border-bottom:1px solid #e6ecf2;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}thead th{position:sticky;top:0;background:#eef3f8;cursor:pointer;user-select:none}
+tbody tr{cursor:pointer}tbody tr:hover{outline:1px solid #4683a7}tbody tr.selected td{font-weight:700;box-shadow:inset 0 -2px #182a3b}
+tfoot td{position:sticky;bottom:0;background:#eef3f8;font-weight:700}
+@media(max-width:600px){main{padding:12px}canvas{height:420px}th,td{padding:6px}}
+</style></head><body><main>
+<h1>Miền luật ABCD và các pixel quan sát</h1>
+<p id="source" class="muted"></p>
+<div class="controls"><label>Luật <select id="rule"></select></label><label>Góc xoay <input id="yaw" type="range" min="-180" max="180" value="-55"></label><label>Góc nhìn <input id="pitch" type="range" min="5" max="85" value="24"></label></div>
+<div class="counts" id="counts" aria-live="polite"></div>
+<div class="legend" id="legend"></div>
+<p id="rule_text" class="muted"></p>
+<canvas id="plot" role="img" aria-label="Khối luật 3D và vị trí pixel; điều chỉnh góc bằng hai thanh trượt"></canvas>
+<p id="details"></p><p id="note" class="muted"></p>
+<p>Các trục được co giãn riêng để nhìn rõ hình. Tọa độ số giữ đúng đơn vị. Hình không biểu diễn thể tích theo tỷ lệ vật lý.</p>
+<h2>Ma trận số điểm theo luật</h2>
+<p id="matrixNote" class="muted"></p>
+<div class="tablewrap"><table id="matrix"><thead><tr id="matrixHead"></tr></thead><tbody id="matrixBody"></tbody><tfoot><tr id="matrixFoot"></tr></tfoot></table></div>
+<p class="muted">Bấm tiêu đề cột để sắp xếp, bấm một dòng để xem luật đó ở hình 3D. Màu ô càng đậm thì giá trị càng lớn trong cột. Số liệu gốc: <a href="point_counts.csv">point_counts.csv</a>.</p>
+<script>
+const data=__DATA__;
+const select=document.getElementById('rule'),canvas=document.getElementById('plot'),ctx=canvas.getContext('2d');
+const yaw=document.getElementById('yaw'),pitch=document.getElementById('pitch');
+for(let i=0;i<data.rules.length;i++){const option=document.createElement('option');option.value=i;option.textContent=data.rules[i].rule_id;select.appendChild(option)}
+select.value=data.selected;
+const s=data.summary;
+// count_mode: base_projection (pixel thuộc luật nếu chiếu thẳng xuống rơi vào đáy khối) hoặc height_slice (cũ).
+const proj=s.count_mode==='base_projection';
+const L=proj?{in:'Thuộc miền luật (kể cả mép đáy)',strict:'Chiếu vào trong đáy',edge:'Chiếu đúng mép đáy',out:'Ngoài miền luật',
+  legend:['● Xanh: chiếu xuống rơi vào đáy → thuộc miền','▲ Vàng: rơi đúng mép đáy','× Đỏ: rơi ngoài đáy → ngoài miền'],where:'đếm theo hình chiếu xuống mặt đáy (không cố định z)'}
+ :{in:'Thuộc miền (kể cả biên)',strict:'Trong khối',edge:'Trên biên',out:'Ngoài miền',
+  legend:['● Xanh: trong khối','▲ Vàng: trên biên','× Đỏ: ngoài miền'],where:`lát cắt z=${s.height}`};
+document.getElementById('legend').replaceChildren(...L.legend.map(t=>{const e=document.createElement('span');e.textContent=t;return e}));
+document.getElementById('source').textContent=`${s.variant} · ${s.source_observations.map(o=>o.image_id).join(' → ')} · vùng: ${s.source_observations[1].region} · ${L.where}`;
+document.getElementById('rule_text').textContent=proj?'Mỗi pixel chỉ có hai tọa độ (HoD, Amplitude). Pixel thuộc miền luật khi đường thẳng đứng qua nó cắt khối, tức là chiếu xuống mặt đáy z=0 thì rơi vào hình chữ nhật đáy [a′,d′]×[a,d]. Các điểm được vẽ ngay trên mặt đáy z=0.':'Mọi pixel được đặt cùng độ cao z rồi xét có nằm trong khối 3D hay không.';
+document.getElementById('note').textContent=`Đếm đủ ${s.total_pixels} pixel; hiển thị ${s.display_sample} pixel lấy mẫu cố định. Thuộc ít nhất một luật: ${s.in_any_rule}; ngoài mọi luật: ${s.outside_all_rules}. Một pixel có thể thuộc nhiều luật. ${!proj&&s.height===0?'Tại z=0, các điểm thuộc miền nằm trên biên mặt đáy.':''}`;
+function draw(){
+ const r=data.rules[Number(select.value)],counts=r.counts;
+ document.getElementById('counts').replaceChildren();
+ for(const [label,key] of [[L.in,'inside_including_boundary'],[L.strict,'strictly_inside'],[L.edge,'boundary'],[L.out,'outside']]){const item=document.createElement('div'),number=document.createElement('strong');number.textContent=counts[key].toLocaleString('vi-VN');item.append(label,number);document.getElementById('counts').appendChild(item)}
+ const mu=r.positive_membership===undefined?'':` Số pixel có độ thuộc μ=min(μ_Amp,μ_HoD) > 0 tính ngay tại pixel: ${r.positive_membership.toLocaleString('vi-VN')}.`;
+ document.getElementById('details').textContent=`${r.rule_id}: [a,b,c,d,a′,b′,c′,d′] = [${r.parameters.map(x=>x.toPrecision(4)).join(', ')}].${mu} ${data.summary.picture?'Số pixel có S > 0 tại điểm gốc (PFS)':'Số pixel có firing > 0 sau khi dịch điểm ngoài miền vào đáy (Bước 4.1)'}: ${r.positive_firing.toLocaleString('vi-VN')}; số này không phải số pixel thuộc miền.`;
+ const w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ const all=[...data.points,...r.vertices],lo=[0,1,2].map(j=>Math.min(...all.map(p=>p[j]))),hi=[0,1,2].map(j=>Math.max(...all.map(p=>p[j])));
+ const a=Number(yaw.value)*Math.PI/180,b=Number(pitch.value)*Math.PI/180,scale=Math.min(w*.31,h*.36);
+ function project(p){const q=p.map((v,j)=>(v-lo[j])/(hi[j]-lo[j]||1)-.5),u=q[0]*Math.cos(a)-q[1]*Math.sin(a),v=q[0]*Math.sin(a)+q[1]*Math.cos(a);return [w/2+scale*u,h*.53-scale*(q[2]*Math.cos(b)-v*Math.sin(b)),v*Math.cos(b)+q[2]*Math.sin(b)]}
+ const vertices=r.vertices.map(project);
+ const faces=r.faces.map(f=>({p:f.map(i=>vertices[i]),depth:f.reduce((v,i)=>v+vertices[i][2],0)/f.length})).sort((a,b)=>a.depth-b.depth);
+ for(const face of faces){ctx.beginPath();face.p.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle='rgba(75,150,198,.13)';ctx.strokeStyle='#4683a7';ctx.lineWidth=.8;ctx.fill();ctx.stroke()}
+ const dots=data.points.map((p,i)=>({p:project(p),label:r.labels[i]})).sort((a,b)=>a.p[2]-b.p[2]);
+ for(const {p,label} of dots){ctx.beginPath();ctx.strokeStyle=ctx.fillStyle=label===1?'#13824b':label===0?'#c48b00':'#bd4555';const [x,y]=p;if(label<0){ctx.moveTo(x-2,y-2);ctx.lineTo(x+2,y+2);ctx.moveTo(x+2,y-2);ctx.lineTo(x-2,y+2);ctx.stroke()}else if(label===0){ctx.moveTo(x,y-3);ctx.lineTo(x-2.5,y+2);ctx.lineTo(x+2.5,y+2);ctx.closePath();ctx.fill()}else{ctx.arc(x,y,2.3,0,2*Math.PI);ctx.fill()}}
+ const origin=project(lo);ctx.font='13px system-ui';ctx.fillStyle='#263d50';ctx.strokeStyle='#263d50';
+ [s.axes[0]==='signed_HoD'?'HoD có dấu':'HoD tuyệt đối','Amplitude','Độ thuộc z'].forEach((name,j)=>{const end=[...lo];end[j]=hi[j];const p=project(end);ctx.beginPath();ctx.moveTo(...origin.slice(0,2));ctx.lineTo(...p.slice(0,2));ctx.stroke();ctx.fillText(`${name}: ${lo[j].toFixed(3)}…${hi[j].toFixed(3)}`,Math.max(8,Math.min(w-195,p[0]+8)),Math.max(20,Math.min(h-10,p[1]-8)))})
+}
+// Matrix: one row per rule, same counts as the panel above (same count_mode, all pixels).
+const hasMu=data.rules.every(r=>r.positive_membership!==undefined);
+const columns=[['rule_id','Luật'],['inside_including_boundary',L.in],['strictly_inside',L.strict],['boundary',L.edge],['outside',L.out],['share','% thuộc miền'],...(hasMu?[['positive_membership','μ > 0 tại pixel']]:[]),['positive_firing',data.summary.picture?'S > 0 (PFS)':'Firing > 0 (sau Bước 4.1)']];
+const heat={inside_including_boundary:'19,130,75',strictly_inside:'19,130,75',boundary:'196,139,0',outside:'189,69,85',share:'19,130,75',positive_membership:'70,131,167',positive_firing:'70,131,167'};
+const rows=data.rules.map((r,i)=>({index:i,rule_id:r.rule_id,...r.counts,share:100*r.counts.inside_including_boundary/r.counts.total,positive_membership:r.positive_membership??0,positive_firing:r.positive_firing}));
+const maxima=Object.fromEntries(Object.keys(heat).map(k=>[k,Math.max(...rows.map(r=>r[k]),1e-12)]));
+let sortKey='index',ascending=true;
+const fmt=(k,v)=>k==='share'?v.toFixed(2)+'%':v.toLocaleString('vi-VN');
+document.getElementById('matrixNote').textContent=`${rows.length} luật × ${s.total_pixels.toLocaleString('vi-VN')} pixel của cặp ảnh cuối, ${L.where}. Một pixel có thể thuộc nhiều luật, nên tổng theo cột có thể lớn hơn số pixel.`+(s.flat_rules_not_drawn&&s.flat_rules_not_drawn.length?` Luật không có thể tích (không vẽ, không đếm): ${s.flat_rules_not_drawn.join(', ')}.`:'');
+function renderMatrix(){
+ const head=document.getElementById('matrixHead');head.replaceChildren();
+ for(const [key,label] of columns){const th=document.createElement('th');th.textContent=label+(sortKey===key?(ascending?' ▲':' ▼'):'');th.scope='col';th.tabIndex=0;
+  const sort=()=>{ascending=sortKey===key?!ascending:key==='rule_id';sortKey=key;renderMatrix()};th.addEventListener('click',sort);th.addEventListener('keydown',e=>{if(e.key==='Enter')sort()});head.appendChild(th)}
+ const key=sortKey==='rule_id'?'index':sortKey;
+ const ordered=[...rows].sort((a,b)=>(a[key]-b[key])*(ascending?1:-1));
+ const body=document.getElementById('matrixBody');body.replaceChildren();
+ for(const row of ordered){const tr=document.createElement('tr');if(row.index===Number(select.value))tr.className='selected';
+  for(const [k] of columns){const td=document.createElement('td');td.textContent=k==='rule_id'?row.rule_id:fmt(k,row[k]);
+   if(heat[k])td.style.background=`rgba(${heat[k]},${(.08+.42*row[k]/maxima[k]).toFixed(3)})`;tr.appendChild(td)}
+  tr.addEventListener('click',()=>{select.value=row.index;draw();renderMatrix()});body.appendChild(tr)}
+ const foot=document.getElementById('matrixFoot');foot.replaceChildren();
+ const total={rule_id:'Ít nhất một luật / ngoài mọi luật',inside_including_boundary:s.in_any_rule.toLocaleString('vi-VN'),outside:s.outside_all_rules.toLocaleString('vi-VN'),share:(100*s.in_any_rule/s.total_pixels).toFixed(2)+'%'};
+ const cells=columns.map(([k])=>total[k]??'');
+ for(const text of cells){const td=document.createElement('td');td.textContent=text;foot.appendChild(td)}
+}
+select.addEventListener('change',()=>{draw();renderMatrix()});yaw.addEventListener('input',draw);pitch.addEventListener('input',draw);window.addEventListener('resize',draw);draw();renderMatrix();
+</script></main></body></html>

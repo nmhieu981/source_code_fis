@@ -1,0 +1,43 @@
+{
+  "sources": [
+    {
+      "path": "paper/user_joint_fcm/source_1.png",
+      "sha256": "851a1177f8a34fb1704cb01b586e1c6d5a12116a82451d58b89290ac7520a560",
+      "scope": "Step 2 joint FCM"
+    },
+    {
+      "path": "paper/user_joint_fcm/source_2.png",
+      "sha256": "18a9f866b22002cc1c60c3f51fdd426af51d2925f9035a9df73605647ee81621",
+      "scope": "Figure 2.2 and Eq2.3"
+    },
+    {
+      "path": "paper/user_joint_fcm/source_3.png",
+      "sha256": "111578a920b106ab612fc56ce7836185b76fe8df828a3f12cfc15b0d9b56887b",
+      "scope": "p39 Eqs2.4-2.6 and stop"
+    },
+    {
+      "path": "paper/user_joint_fcm/preprocessing_p37.png",
+      "sha256": "faec69780a4fca0afa3ae6db6bedfb64b955651c60720d4cec62c19dd768c955",
+      "scope": "p37 Step1 Eqs2.1-2.2 grayscale and signed temporal difference"
+    },
+    {
+      "path": "paper/user_joint_fcm/abcd_formula_typeset.png",
+      "sha256": "d0226b614cea0b5742fa5641a9d5334f0189fa8719de366cb4b84baed55aec14",
+      "scope": "typeset user ABCD formula, supplied in chat 2026-11-04"
+    },
+    {
+      "path": "paper/user_joint_fcm/geogebra_luat_hinh_thang.txt",
+      "sha256": "afbbc59e0145e9bffa0acd2f857634e3ebb482bcea2120cbb7f43025a706ab66",
+      "scope": "user GeoGebra rule geometry https://www.geogebra.org/3d/yvzsmuys, exported 2026-11-09"
+    }
+  ],
+  "inspected": "user supplied images in chat",
+  "date": "2026-11-04",
+  "chapter2_pdf_excerpt": {
+    "filename": "Luận văn TS_Giang_Mờ phức_2023-trang-2.pdf",
+    "sha256": "d592ed07f8484c8207e7e7bb7ae4f33d7eca9228ead6c0b9cc730be33ea25b42",
+    "pages": 34,
+    "scope": "printed pp.24-57; Chapter 2 pp.35-57 inspected",
+    "stored_in_repo": false
+  }
+}

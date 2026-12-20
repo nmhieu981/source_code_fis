@@ -1,0 +1,71 @@
+# GeoGebra 3D construction "luat hinh thang" supplied by the user as the correct rule geometry.
+# URL: https://www.geogebra.org/3d/yvzsmuys
+# Exported 2026-11-09 with ggbApplet.getAllObjectNames / getObjectType / getCommandString / getValueString.
+# Columns: name, type, construction command, value.
+# Reading: q1 (A,B,C,D) is the first channel's trapezoid in the plane y=0; q2 (A',B',C',D') is the
+# primed channel's trapezoid in the plane x=0. Prism g sweeps q1 along y, prism f sweeps q2 along x.
+# The rule domain is their intersection: base rectangle T,R,Q,S and core E,F,G,H at height 1,
+# i.e. membership = min(mu_q1(x), mu_q2(y)). Implemented in src/adaptive_spatial_cfis/thesis_chapter2.py
+# (variant user_abcd_thesis_chapter2_v9), with x=HoD (primed) and y=amplitude.
+A	point	(0.1, 0, 0)	A = (0.1, 0, 0)
+B	point	(0.8, 0, 1)	B = (0.8, 0, 1)
+C	point	(0.8, 0, 1)	C = (0.8, 0, 1)
+D	point	(1.4, 0, 0)	D = (1.4, 0, 0)
+q1	quadrilateral	Polygon[A, B, C, D]	q1 = 0.65
+a	segment	Segment[A, B, q1]	a = 1.2206555615734
+b	segment	Segment[B, C, q1]	b = 0
+c	segment	Segment[C, D, q1]	c = 1.1661903789691
+d	segment	Segment[D, A, q1]	d = 1.3
+A'	point	(0, 0.2, 0)	A' = (0, 0.2, 0)
+B'	point	(0, 0.7, 1)	B' = (0, 0.7, 1)
+C'	point	(0, 1.3, 1)	C' = (0, 1.3, 1)
+D'	point	(0, 1.8, 0)	D' = (0, 1.8, 0)
+q2	quadrilateral	Polygon[A', B', C', D']	q2 = 1.1
+a'	segment	Segment[A', B', q2]	a' = 1.1180339887499
+b'	segment	Segment[B', C', q2]	b' = 0.6
+c'	segment	Segment[C', D', q2]	c' = 1.1180339887499
+d'	segment	Segment[D', A', q2]	d' = 1.6
+f	prism	Prism[q2, -5]	f = 5.5
+I	point	Prism[q2, -5]	I = (5, 0.2, 0)
+J	point	Prism[q2, -5]	J = (5, 0.7, 1)
+K	point	Prism[q2, -5]	K = (5, 1.3, 1)
+L	point	Prism[q2, -5]	L = (5, 1.8, 0)
+edgeB'J	segment	Segment[B', J, f]	edgeB'J = 5
+edgeIJ	segment	Segment[J, I, f]	edgeIJ = 1.1180339887499
+edgeA'I	segment	Segment[I, A', f]	edgeA'I = 5
+faceA'B'JI	quadrilateral	Polygon[A', B', J, I, f]	faceA'B'JI = 5.5901699437495
+edgeC'K	segment	Segment[C', K, f]	edgeC'K = 5
+edgeJK	segment	Segment[K, J, f]	edgeJK = 0.6
+faceB'C'KJ	quadrilateral	Polygon[B', C', K, J, f]	faceB'C'KJ = 3
+edgeD'L	segment	Segment[D', L, f]	edgeD'L = 5
+edgeKL	segment	Segment[L, K, f]	edgeKL = 1.1180339887499
+faceC'D'LK	quadrilateral	Polygon[C', D', L, K, f]	faceC'D'LK = 5.5901699437495
+edgeIL	segment	Segment[I, L, f]	edgeIL = 1.6
+faceA'D'LI	quadrilateral	Polygon[D', A', I, L, f]	faceA'D'LI = 8
+faceIJKL	quadrilateral	Polygon[I, J, K, L, f]	faceIJKL = 1.1
+g	prism	Prism[q1, 6]	g = 3.9
+M	point	Prism[q1, 6]	M = (0.1, 6, 0)
+N	point	Prism[q1, 6]	N = (0.8, 6, 1)
+O	point	Prism[q1, 6]	O = (0.8, 6, 1)
+P	point	Prism[q1, 6]	P = (1.4, 6, 0)
+edgeBN	segment	Segment[B, N, g]	edgeBN = 6
+edgeMN	segment	Segment[N, M, g]	edgeMN = 1.2206555615734
+edgeAM	segment	Segment[M, A, g]	edgeAM = 6
+faceABNM	quadrilateral	Polygon[A, B, N, M, g]	faceABNM = 7.3239333694402
+edgeCO	segment	Segment[C, O, g]	edgeCO = 6
+edgeNO	segment	Segment[O, N, g]	edgeNO = 0
+faceBCON	quadrilateral	Polygon[B, C, O, N, g]	faceBCON = 0
+edgeDP	segment	Segment[D, P, g]	edgeDP = 6
+edgeOP	segment	Segment[P, O, g]	edgeOP = 1.1661903789691
+faceCDPO	quadrilateral	Polygon[C, D, P, O, g]	faceCDPO = 6.9971422738144
+edgeMP	segment	Segment[M, P, g]	edgeMP = 1.3
+faceADPM	quadrilateral	Polygon[D, A, M, P, g]	faceADPM = 7.8
+faceMNOP	quadrilateral	Polygon[M, N, O, P, g]	faceMNOP = 0.65
+E	point	Intersect[edgeB'J, edgeBN]	E = (0.8, 0.7, 1)
+F	point	Intersect[edgeCO, edgeB'J]	F = (0.8, 0.7, 1)
+G	point	Intersect[edgeCO, edgeC'K]	G = (0.8, 1.3, 1)
+H	point	Intersect[edgeC'K, edgeBN]	H = (0.8, 1.3, 1)
+Q	point	Intersect[edgeDP, edgeD'L]	Q = (1.4, 1.8, 0)
+R	point	Intersect[edgeDP, edgeA'I]	R = (1.4, 0.2, 0)
+S	point	Intersect[edgeD'L, edgeAM]	S = (0.1, 1.8, 0)
+T	point	Intersect[edgeAM, edgeA'I]	T = (0.1, 0.2, 0)

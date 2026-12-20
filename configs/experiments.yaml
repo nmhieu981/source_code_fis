@@ -1,0 +1,22 @@
+# Chạy: .\.venv\Scripts\python.exe run_experiments.py
+# Mọi đường dẫn bên dưới tính từ thư mục configs chứa file này.
+model_config: variant.yaml
+output: ../outputs/experiments
+horizon: 5
+origin_stride: 5
+datasets:
+  - id: picture
+    images: ../data/picture
+    # Mốc đã được người dùng xác nhận cho chuỗi hiện tại.
+    # Nếu thay chuỗi ảnh, phải sửa đúng thời gian chụp và khoảng cách thực tế.
+    start_time: '2021-08-05T14:06:00+00:00'
+    interval_minutes: 5
+    region: picture
+    external_predictions: []
+  # Thêm chuỗi độc lập: bỏ comment, sửa đường dẫn và thời gian thực tế.
+  # - id: data2
+  #   manifest: ../data/manifests/data2.csv
+  #   external_predictions: []
+  # - id: data3
+  #   manifest: ../data/manifests/data3.csv
+  #   external_predictions: []
